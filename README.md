@@ -1,0 +1,53 @@
+# Math Practice PWA
+
+A mobile-first, offline-capable math practice app. It combines generated questions, subtopic-level mastery tracking, adaptive recommendations, baseline assessment, mistake review, concept lessons, and a dedicated tutor-challenge mode. All learner data stays in IndexedDB on the current device.
+
+The Lessons section separates **Base (Grades 1–5)** foundations from an **Advanced (Grades 6–9)** concept preview. Full adaptive question coverage currently remains focused on the Base proof of concept; see [the curriculum roadmap](docs/CURRICULUM_ROADMAP.md) for the staged expansion plan.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address shown by Vite. For production verification:
+
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+The service worker is registered only in a production build. Use `npm run preview` to test installation and offline behavior.
+
+## Data and privacy
+
+- IndexedDB stores profiles, mastery, answers, sessions, mistakes, and baselines.
+- Data Management can export/import a versioned JSON backup.
+- Reset Learning Progress preserves the profile and preferences.
+- Clear All Data and Reset App affect only storage owned by Math Practice.
+- No login, API key, analytics service, or backend is used.
+
+## GitHub Pages
+
+The repository includes `.github/workflows/deploy-pages.yml`. It tests and builds every push to `main`, then publishes `dist/` to GitHub Pages.
+
+After pushing the repository to GitHub:
+
+1. Open the repository’s **Settings → Pages**.
+2. Under **Build and deployment**, select **GitHub Actions** as the source.
+3. Open the **Actions** tab and watch the deployment complete.
+4. Share the generated `https://<account>.github.io/<repository>/` address.
+
+The Vite base is relative (`./`), and the manifest/service-worker paths are subdirectory-safe. Because navigation stays in a single-page view without URL routes, no special `404.html` fallback is required.
+
+## Architecture
+
+- `src/engine` — pure generators, math validation, mastery and adaptive selection
+- `src/storage` — centralized, versioned IndexedDB repository and backup validation
+- `src/data` — topic and subtopic catalog
+- `src/tests` — generator, adaptive, mastery, backup, and reset tests
+- `public` — manifest, icon, and cache-first service worker
+
+The learning engine depends on TypeScript interfaces rather than browser persistence, so another repository or backend can replace IndexedDB later.
