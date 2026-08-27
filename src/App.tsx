@@ -29,7 +29,7 @@ function App(){
       {page==='home'&&<Home active={active} mastery={data.mastery} hasHistory={data.answers.some(a=>a.profileId===active.id)} onStart={start}/>}
       {page==='progress'&&<Progress profile={active} mastery={data.mastery} answers={data.answers} baselines={data.baselines} result={result} onStart={start}/>}
       {page==='mistakes'&&<Mistakes profile={active} answers={data.answers} mastery={data.mastery} onPractice={(topicId,subtopicId)=>start({count:10,style:'adaptive',mix:'balanced',topicIds:[topicId],subtopicIds:[subtopicId]})}/>} 
-      {page==='tips'&&<Lessons/>}
+      {page==='tips'&&<Lessons onPractice={(topicId,subtopicId,grade)=>start({count:10,style:'adaptive',mix:'balanced',topicIds:[topicId],subtopicIds:[subtopicId],path:'base',grade})}/>}
       {page==='data'&&<DataManagement profile={active} onChanged={async()=>{await data.refresh();setPage('home');}}/>}
     </main>
     <nav className="bottom-nav" aria-label="Main navigation">{([['home','⌂','Practice'],['progress','◔','Progress'],['mistakes','↺','Mistakes'],['tips','◇','Lessons'],['data','⋯','Data']] as const).map(([id,icon,label])=><button key={id} className={page===id?'active':''} onClick={()=>{setPage(id);setResult(null);}}><span>{icon}</span>{label}</button>)}</nav>

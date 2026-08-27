@@ -1,26 +1,41 @@
 import { useState } from 'react';
 import { LESSONS, type LearningPath } from '../data/lessons';
+import type { Grade, TopicId } from '../types';
 import './Lessons.css';
 
-export default function Lessons(){
+interface LessonsProps { onPractice?:(topicId:TopicId,subtopicId:string,grade:Grade)=>void }
+
+export default function Lessons({onPractice}:LessonsProps){
   const [path,setPath]=useState<LearningPath>('base');
   const [open,setOpen]=useState<string>(LESSONS.find(x=>x.path==='base')!.id);
+  const [checkAnswers,setCheckAnswers]=useState<Record<string,string>>({});
   const lessons=LESSONS.filter(x=>x.path===path);
   const choosePath=(next:LearningPath)=>{setPath(next);setOpen(LESSONS.find(x=>x.path===next)!.id);};
   return <div className="page lesson-page">
-    <section className="page-title"><p className="eyebrow">CONCEPT LESSONS</p><h1>Understand it before you practise it.</h1><p>Short explanations, worked examples, and common misconceptions.</p></section>
+    <section className="page-title"><p className="eyebrow">LEARN • SEE • TRY • CHECK</p><h1>Understand it before you practise it.</h1><p>Study a concept, follow a model, try it with guidance, then check your understanding.</p></section>
     <div className="path-picker" role="group" aria-label="Learning path">
-      <button className={path==='base'?'selected':''} onClick={()=>choosePath('base')}><span>1–5</span><div><b>Base</b><small>Grades 1–5 foundations</small></div></button>
-      <button className={path==='advanced'?'selected':''} onClick={()=>choosePath('advanced')}><span>6–9</span><div><b>Advanced</b><small>Grades 6–9 concepts</small></div></button>
+      <button className={path==='base'?'selected':''} onClick={()=>choosePath('base')}><span>1–5</span><div><b>Base</b><small>Grade 1 study module available</small></div></button>
+      <button className={path==='advanced'?'selected':''} onClick={()=>choosePath('advanced')}><span>6–9</span><div><b>Advanced</b><small>Grades 6–9 concept previews</small></div></button>
     </div>
-    {path==='advanced'&&<div className="lesson-notice"><b>Advanced path preview</b><p>The lesson foundation is available now. Full adaptive question coverage will be added curriculum strand by curriculum strand.</p></div>}
+    {path==='base'?<div className="lesson-progress-note"><div><b>Grade 1 study module</b><p>Seven lessons cover all six Ontario mathematics strands. Grades 2–5 will follow in sequence.</p></div><span>{lessons.length} lessons</span></div>:<div className="lesson-notice"><b>Advanced path preview</b><p>These cards show the future format. Complete study modules and aligned practice will be built after the Base pathway.</p></div>}
     <div className="lesson-layout">
-      <aside className="lesson-index">{lessons.map(l=><button className={open===l.id?'selected':''} onClick={()=>setOpen(l.id)} key={l.id}><small>{l.topic}</small><b>{l.title}</b></button>)}</aside>
-      <section>{lessons.map(l=><article className={`lesson-card ${open===l.id?'open':''}`} key={l.id}>
-        <button className="lesson-heading" onClick={()=>setOpen(l.id)}><span><small>{l.topic}</small><b>{l.title}</b></span><i>{open===l.id?'−':'+'}</i></button>
-        {open===l.id&&<div className="lesson-body"><p className="lesson-summary">{l.summary}</p><h3>Key ideas</h3><ul>{l.concepts.map(c=><li key={c}>{c}</li>)}</ul><div className="worked-example"><p className="eyebrow">WORKED EXAMPLE</p><h3>{l.example.prompt}</h3><ol>{l.example.steps.map(s=><li key={s}>{s}</li>)}</ol><b className="example-answer">Answer: {l.example.answer}</b></div><div className="misconception"><b>Watch for this misconception</b><p>{l.misconception}</p></div></div>}
-      </article>)}</section>
+      <aside className="lesson-index" aria-label="Lesson list">{lessons.map((lesson,index)=><button className={open===lesson.id?'selected':''} onClick={()=>setOpen(lesson.id)} key={lesson.id}><small>{path==='base'?'Lesson '+(index+1)+' · Grade '+lesson.grade:'Grade '+lesson.grade+' preview'}</small><b>{lesson.title}</b><em>Strand {lesson.strand}</em></button>)}</aside>
+      <section>{lessons.map((lesson,index)=>{const selected=checkAnswers[lesson.id],correct=selected===lesson.check.answer;return <article className={'lesson-card '+(open===lesson.id?'open':'')} key={lesson.id}>
+        <button className="lesson-heading" onClick={()=>setOpen(lesson.id)} aria-expanded={open===lesson.id}><span><small>{path==='base'?'GRADE '+lesson.grade+' · LESSON '+(index+1):'GRADE '+lesson.grade+' PREVIEW'} · STRAND {lesson.strand}</small><b>{lesson.title}</b><em>{lesson.strandName} · {lesson.duration}</em></span><i>{open===lesson.id?'−':'+'}</i></button>
+        {open===lesson.id&&<div className="lesson-body">
+          <p className="lesson-summary">{lesson.summary}</p>
+          <section className="lesson-goals"><p className="eyebrow">BY THE END, YOU CAN</p><ul>{lesson.objectives.map(goal=><li key={goal}>✓ {goal}</li>)}</ul></section>
+          <h3>Key ideas</h3><ul>{lesson.concepts.map(concept=><li key={concept}>{concept}</li>)}</ul>
+          <section className="vocabulary"><h3>Words to know</h3><div>{lesson.vocabulary.map(item=><dl key={item.term}><dt>{item.term}</dt><dd>{item.meaning}</dd></dl>)}</div></section>
+          <section className="concept-model"><p className="eyebrow">SEE THE IDEA</p><h3>{lesson.model.title}</h3><div className="model-items">{lesson.model.items.map(item=><span key={item}>{item}</span>)}</div><p>{lesson.model.caption}</p></section>
+          <div className="worked-example"><p className="eyebrow">WORKED EXAMPLE</p><h3>{lesson.example.prompt}</h3><ol>{lesson.example.steps.map(step=><li key={step}>{step}</li>)}</ol><b className="example-answer">Answer: {lesson.example.answer}</b></div>
+          <section className="guided-practice"><p className="eyebrow">TRY WITH GUIDANCE</p><h3>{lesson.guidedPractice.prompt}</h3><details><summary>Need a hint?</summary><p>{lesson.guidedPractice.hint}</p></details><details><summary>Show the answer</summary><p>{lesson.guidedPractice.answer}</p></details></section>
+          <section className="knowledge-check"><p className="eyebrow">QUICK KNOWLEDGE CHECK</p><h3>{lesson.check.prompt}</h3><div>{lesson.check.choices.map((choice,choiceIndex)=><button key={choice} className={selected===choice?(correct?'correct':'wrong'):''} disabled={!!selected} onClick={()=>setCheckAnswers(current=>({...current,[lesson.id]:choice}))}><kbd>{String.fromCharCode(65+choiceIndex)}</kbd>{choice}</button>)}</div>{selected&&<p className={'check-feedback '+(correct?'correct':'wrong')}><b>{correct?'Correct.':'Not quite.'}</b> {lesson.check.explanation}</p>}</section>
+          <div className="misconception"><b>Watch for this misconception</b><p>{lesson.misconception}</p></div>
+          {lesson.practiceLinks.length>0&&<section className="lesson-practice"><div><p className="eyebrow">NEXT STEP</p><h3>Practise this lesson</h3><p>Use a focused question set to strengthen the skill.</p></div><div>{lesson.practiceLinks.map(link=><button key={link.topicId+':'+link.subtopicId} disabled={!link.available} onClick={()=>link.available&&onPractice?.(link.topicId,link.subtopicId,lesson.grade)}>{link.available?link.label+' →':link.label+' · planned'}</button>)}</div></section>}
+        </div>}
+      </article>})}</section>
     </div>
-    <section className="teaching-framework"><p className="eyebrow">WHEN EXPLAINING A CONCEPT</p><h2>Diagnose → Simplify → Show → Practice → Check</h2><p>Start from the learner’s exact misunderstanding. Use a concrete or visual model, demonstrate one clear example, practise together, then ask the learner to explain the idea back.</p></section>
+    <section className="teaching-framework"><p className="eyebrow">THE STUDY SEQUENCE</p><h2>Learn → See → Try → Check → Practise</h2><p>Each complete lesson introduces one connected idea, makes the reasoning visible, provides guided support, checks understanding, and then links to reviewed practice when that generator is ready.</p></section>
   </div>;
 }

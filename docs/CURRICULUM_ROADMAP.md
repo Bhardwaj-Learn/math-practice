@@ -27,6 +27,11 @@ Build dedicated generator families for every Grade 1–5 expectation. Each skill
 - common-misconception diagnosis;
 - at least three difficulty levels.
 
+### Current lesson progress
+
+- Grade 1: seven first-pass study lessons covering Strands A–F, with goals, vocabulary, visual models, worked examples, guided practice, knowledge checks, misconceptions, and safe practice links.
+- Grades 2–5: planned next, one grade at a time alongside aligned generator families.
+
 ## Phase 3 — Advanced Grades 6–8
 
 Add integers, fraction multiplication/division, ratios and rates, percentages, powers, scientific notation, transformations, circles, surface area, Pythagorean theorem, sampling, scatter plots, experimental probability, budgets, interest, and exchange rates.
@@ -47,4 +52,3 @@ Add full coverage for Ontario Grade 9 Number, Algebra, Data, Geometry and Measur
 Every generator should be sampled at least 1,000 times in automated tests. CI should reject division by zero, invalid geometry, ambiguous prompts, duplicate choices, equivalent distractors, incorrect units, inconsistent derived answers, or unexpected grade/difficulty ranges.
 
 New contexts can be published as versioned static content packs. New mathematical templates must pass automated validation and human review before release.
-

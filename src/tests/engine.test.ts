@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateQuestion, TUTOR_SCENARIOS } from '../engine/generators';
 import { BASE_CURRICULUM, PRACTICE_SKILL_METADATA, coverageCounts } from '../data/curriculum';
 import { allSubtopics, availableSubtopics } from '../data/topics';
+import { LESSONS } from '../data/lessons';
 import { equivalentFraction, isCorrectAnswer, simplify } from '../engine/math';
 import { updateMastery, weightedSubtopic } from '../engine/mastery';
 import type { AnswerRecord, MasteryRecord } from '../types';
@@ -39,6 +40,35 @@ describe('curriculum coverage and traceability',()=>{
       expect(first.curriculum.jurisdiction).toBe('Ontario');
       expect(first.curriculum.grade).toBeLessThanOrEqual(5);
       expect(first.curriculum.objective.length).toBeGreaterThan(20);
+    }
+  });
+});
+describe('Grade 1 study lessons',()=>{
+  const gradeOne=LESSONS.filter(lesson=>lesson.path==='base'&&lesson.grade===1);
+  it('covers all six Ontario strands with substantive study material',()=>{
+    expect(gradeOne).toHaveLength(7);
+    for(const strand of ['A','B','C','D','E','F'])expect(gradeOne.some(lesson=>lesson.strand===strand)).toBe(true);
+    for(const lesson of gradeOne){
+      expect(lesson.objectives.length).toBeGreaterThanOrEqual(2);
+      expect(lesson.concepts.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.vocabulary.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.example.steps.length).toBeGreaterThanOrEqual(2);
+      expect(lesson.check.choices).toContain(lesson.check.answer);
+    }
+  });
+  it('only enables lesson practice when the mapped Grade 1 generator is available',()=>{
+    for(const lesson of gradeOne)for(const link of lesson.practiceLinks.filter(link=>link.available)){
+      const skill=availableSubtopics.find(item=>item.topicId===link.topicId&&item.id===link.subtopicId);
+      expect(skill).toBeDefined();
+      expect(skill!.grades).toContain(1);
+    }
+  });
+  it('keeps lesson-linked Grade 1 arithmetic within 50',()=>{
+    for(const subtopic of ['addition','subtraction'])for(let seed=0;seed<100;seed++){
+      const question=generateQuestion('number',subtopic,2,{seed,grade:1});
+      expect(question.curriculum.grade).toBe(1);
+      expect(Number(question.answer)).toBeGreaterThanOrEqual(0);
+      expect([...question.prompt.matchAll(/\d+/g)].map(match=>Number(match[0])).every(value=>value<=50)).toBe(true);
     }
   });
 });

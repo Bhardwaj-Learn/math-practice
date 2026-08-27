@@ -2,7 +2,7 @@
 
 A mobile-first, offline-capable math practice app. It combines generated questions, subtopic-level mastery tracking, adaptive recommendations, baseline assessment, mistake review, concept lessons, and a dedicated tutor-challenge mode. All learner data stays in IndexedDB on the current device.
 
-The Lessons section separates **Base (Grades 1–5)** foundations from an **Advanced (Grades 6–9)** concept preview. Full adaptive question coverage currently remains focused on the Base proof of concept; see [the curriculum roadmap](docs/CURRICULUM_ROADMAP.md) for the staged expansion plan and [the Base curriculum audit](docs/BASE_CURRICULUM_AUDIT.md) for the current Ontario Grades 1–5 gaps.
+The Lessons section now includes a complete first-pass **Grade 1 study module** with seven lessons across all six Ontario strands. Every lesson provides learning goals, vocabulary, a visual model, worked and guided examples, an interactive knowledge check, misconception support, and a link to aligned practice when its reviewed generator is ready. **Advanced (Grades 6–9)** remains a concept preview. See [the curriculum roadmap](docs/CURRICULUM_ROADMAP.md) for the staged expansion plan and [the Base curriculum audit](docs/BASE_CURRICULUM_AUDIT.md) for the current Ontario Grades 1–5 gaps.
 
 ## Run locally
 
