@@ -5,7 +5,7 @@ import { allSubtopics, availableSubtopics } from '../data/topics';
 import { LESSONS } from '../data/lessons';
 import { equivalentFraction, isCorrectAnswer, simplify } from '../engine/math';
 import { updateMastery, weightedSubtopic } from '../engine/mastery';
-import { buildSessionQuestions } from '../engine/sessionBuilder';
+import { availableSessionGrades, buildSessionQuestions } from '../engine/sessionBuilder';
 import type { AnswerRecord, MasteryRecord, SessionConfig } from '../types';
 
 describe('fraction arithmetic',()=>{
@@ -170,6 +170,10 @@ describe('Grade 2 study lessons',()=>{
   });
 });
 describe('curated printable sessions',()=>{
+  it('offers only grades with reviewed questions for the selected skills',()=>{
+    const config:SessionConfig={count:5,style:'standard',mix:'balanced',topicIds:['decimals'],subtopicIds:['addition'],path:'base'};
+    expect(availableSessionGrades(config)).toEqual([4,5]);
+  });
   it('builds the requested number of questions from only the chosen grade and skill',()=>{
     const config:SessionConfig={count:5,style:'standard',mix:'balanced',topicIds:['data'],subtopicIds:['bar-graphs'],path:'base',grade:2};
     const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});

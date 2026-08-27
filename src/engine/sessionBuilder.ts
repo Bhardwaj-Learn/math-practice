@@ -1,5 +1,5 @@
 import { availableSubtopics } from '../data/topics';
-import type { Difficulty, MasteryRecord, Question, SessionConfig, TopicId } from '../types';
+import type { Difficulty, Grade, MasteryRecord, Question, SessionConfig, TopicId } from '../types';
 import { generateQuestion, tutorQuestion } from './generators';
 import { weightedSubtopic } from './mastery';
 
@@ -8,6 +8,16 @@ interface BuildSessionOptions {
   mastery:MasteryRecord[];
   profileId:string;
   baseline?:boolean;
+}
+
+const matchesSelection=(config:SessionConfig,topicId:TopicId,subtopicId:string)=>(!config.topicIds.length||config.topicIds.includes(topicId))&&(!config.subtopicIds.length||config.subtopicIds.includes(subtopicId));
+
+export function availableSessionGrades(config:SessionConfig):Grade[]{
+  const grades=availableSubtopics
+    .filter(skill=>matchesSelection(config,skill.topicId,skill.id))
+    .flatMap(skill=>skill.grades)
+    .filter(grade=>grade<=5);
+  return ([1,2,3,4,5] as Grade[]).filter(grade=>grades.includes(grade));
 }
 
 export function buildSessionQuestions({config,mastery,profileId,baseline=false}:BuildSessionOptions):Question[]{
@@ -33,7 +43,7 @@ export function buildSessionQuestions({config,mastery,profileId,baseline=false}:
   if(config.style==='challenge'||config.mix==='tutor')return Array.from({length:config.count},(_,index)=>tutorQuestion(index%15,{grade:config.grade}));
 
   const eligible=availableSubtopics
-    .filter(skill=>(!config.topicIds.length||config.topicIds.includes(skill.topicId))&&(!config.subtopicIds.length||config.subtopicIds.includes(skill.id))&&(!config.grade||skill.grades.includes(config.grade)))
+    .filter(skill=>matchesSelection(config,skill.topicId,skill.id)&&(!config.grade||skill.grades.includes(config.grade)))
     .map(skill=>({...skill,subtopicId:skill.id}));
   if(!eligible.length)return questions;
 
