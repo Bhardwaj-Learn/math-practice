@@ -5,6 +5,11 @@
 .path-picker b,.path-picker small{display:block}.path-picker small{color:var(--muted);margin-top:3px}
 .path-picker button.selected{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 .path-picker button.selected>span{background:var(--teal);color:white}
+.grade-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:760px;margin:0 auto 12px}
+.grade-picker button{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 8px;color:var(--ink)}
+.grade-picker b,.grade-picker small{display:block}.grade-picker small{font-size:.68rem;color:var(--muted);margin-top:2px}
+.grade-picker button.selected{background:var(--navy);border-color:var(--navy);color:white}.grade-picker button.selected small{color:#cddcda}
+.grade-picker button:disabled{background:#f1f2ee;color:#929a96;cursor:not-allowed;border-style:dashed}
 .lesson-progress-note,.lesson-notice{max-width:760px;margin:0 auto 22px;border-radius:14px;padding:15px 18px}
 .lesson-progress-note{display:flex;align-items:center;justify-content:space-between;background:#e5f0ea}
 .lesson-progress-note p,.lesson-notice p{margin:4px 0 0;color:#536d68}
@@ -45,3 +50,4 @@
 .chips button.unavailable{opacity:.55;cursor:not-allowed;border-style:dashed;background:#f0f1ec;color:var(--muted)}
 @media(max-width:760px){.lesson-layout{display:block}.lesson-index{position:static;display:flex;overflow:auto;margin-bottom:14px}.lesson-index button{min-width:220px}.lesson-progress-note{align-items:flex-start;gap:12px}.vocabulary>div{grid-template-columns:1fr}.lesson-practice{display:block}.lesson-practice>div:last-child{justify-content:flex-start;margin-top:13px}}
 @media(max-width:620px){.path-picker{grid-template-columns:1fr}.lesson-index{display:none}.lesson-heading{padding:16px}.lesson-body{padding:0 16px 16px}.teaching-framework{padding:22px}.model-items{display:grid}.model-items span{white-space:normal}.lesson-progress-note>span{display:none}}
+@media(max-width:620px){.grade-picker{grid-template-columns:repeat(5,minmax(58px,1fr));overflow:auto}.grade-picker button{padding:9px 5px}.grade-picker small{font-size:.61rem}}

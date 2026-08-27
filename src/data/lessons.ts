@@ -87,7 +87,7 @@ export const LESSONS: Lesson[] = [
     guidedPractice:{prompt:'How many more people chose apple than pear?',hint:'Compare 4 apple votes with 2 pear votes.',answer:'2 more people chose apple.'},
     check:{prompt:'Which conclusion is supported by the graph?',choices:['Apple received the most votes.','Pear received the most votes.','Nobody chose orange.'],answer:'Apple received the most votes.',explanation:'Apple has 4 symbols, more than orange with 3 and pear with 2.'},
     misconception:'Choosing a conclusion because it sounds likely instead of checking the actual counts in the display.',
-    practiceLinks:[{topicId:'data',subtopicId:'tables',label:'Tables and picture graphs',available:false}]
+    practiceLinks:[{topicId:'data',subtopicId:'tables',label:'Tables and picture graphs',available:true}]
   },
   {
     id:'g1-spatial',path:'base',grade:1,strand:'E',strandName:'Spatial Sense',topic:'Spatial Sense',title:'Compare measures and describe shapes',duration:'30–35 min',
@@ -114,6 +114,97 @@ export const LESSONS: Lesson[] = [
     check:{prompt:'Which coin is worth 10 cents?',choices:['Dime','Nickel','Quarter'],answer:'Dime',explanation:'A Canadian dime has a value of 10 cents.'},
     misconception:'Assuming the physically largest coin must have the greatest value. Coin value is identified by the coin, not size alone.',
     practiceLinks:[{topicId:'measurement',subtopicId:'money',label:'Canadian money recognition',available:false}]
+  },
+  {
+    id:'g2-math-thinking',path:'base',grade:2,strand:'A',strandName:'Mathematical Processes',topic:'Math Thinking',title:'Choose, compare, and explain strategies',duration:'20–25 min',
+    summary:'A strong solution does more than produce an answer. It shows what the problem asks, uses a suitable representation, explains each decision, and checks the result in another way.',
+    objectives:['Identify the important information in a problem.','Compare two valid strategies for the same problem.','Explain why a result is reasonable.'],
+    concepts:['A useful representation reduces confusion: try a number line, drawing, table, equation, or concrete materials.','Different strategies can be correct and one may be more efficient for a particular problem.','An estimate or inverse operation can reveal an unreasonable answer.'],
+    vocabulary:[{term:'efficient',meaning:'Solving with steps that are clear and do not add unnecessary work.'},{term:'reasoning',meaning:'The thinking used to connect information and reach a conclusion.'},{term:'estimate',meaning:'A close, sensible value used to predict or check an answer.'}],
+    model:{title:'Two ways to solve 38 + 27',items:['Break apart: 30 + 20 + 8 + 7','Make a ten: 38 + 2 + 25','Both give 65'],caption:'A strategy is useful when you can explain it and check that it preserves the value of the numbers.'},
+    example:{prompt:'Maya has 46 beads and receives 19 more. How many beads does she have?',steps:['Identify the action: the collection increases, so add.','Make a friendly number: move 4 from 19 to 46.','Calculate 50 + 15 = 65.','Estimate 46 + 20 is about 66, so 65 is reasonable.'],answer:'65 beads'},
+    guidedPractice:{prompt:'How could you solve 72 - 28 by making a friendly number?',hint:'Subtract 30, then correct for the 2 extra that you subtracted.',answer:'72 - 30 = 42, then 42 + 2 = 44.'},
+    check:{prompt:'Which is the best check for 58 + 24 = 82?',choices:['82 - 24 = 58','82 + 24 = 106','58 - 24 = 34'],answer:'82 - 24 = 58',explanation:'Subtraction is the inverse of addition, so it can check the original addition.'},
+    misconception:'Thinking there is only one correct method. A different strategy is valid when it preserves the quantities and the reasoning is sound.',
+    practiceLinks:[{topicId:'word',subtopicId:'arithmetic',label:'Grade 2 problem-solving stories',available:false}]
+  },
+  {
+    id:'g2-numbers-to-200',path:'base',grade:2,strand:'B',strandName:'Number',topic:'Number',title:'Build, compare, and estimate numbers to 200',duration:'30–35 min',
+    summary:'Three-digit numbers are organized into hundreds, tens, and ones. Place value helps us compose, decompose, compare, order, and estimate quantities.',
+    objectives:['Represent whole numbers to 200 in several ways.','Compare and order numbers using place value.','Estimate a quantity and explain the benchmark used.'],
+    concepts:['Ten ones regroup as one ten, and ten tens regroup as one hundred.','The value of a digit depends on its position: the 4 in 147 means four tens.','To compare numbers, compare hundreds first, then tens, then ones.'],
+    vocabulary:[{term:'hundreds',meaning:'Groups made from ten tens, or one hundred ones.'},{term:'expanded form',meaning:'A number written as the sum of its place values.'},{term:'benchmark',meaning:'A familiar amount used to make an estimate or comparison.'}],
+    model:{title:'Represent 147',items:['1 hundred','4 tens','7 ones','100 + 40 + 7','one hundred forty-seven'],caption:'Each representation names the same quantity and makes a different feature visible.'},
+    example:{prompt:'Which is greater: 158 or 185?',steps:['Both numbers have 1 hundred.','Compare the tens: 5 tens is less than 8 tens.','The ones do not need to be compared.'],answer:'185 is greater than 158'},
+    guidedPractice:{prompt:'Write 132 in expanded form.',hint:'Name the value of the hundreds digit, tens digit, and ones digit.',answer:'132 = 100 + 30 + 2.'},
+    check:{prompt:'What is the value of the 6 in 164?',choices:['60','6','600'],answer:'60',explanation:'The 6 is in the tens place, so it represents six tens, or 60.'},
+    misconception:'Comparing only the last digit. Place value comparisons begin with the greatest place, moving from left to right.',
+    practiceLinks:[{topicId:'number',subtopicId:'place-value',label:'Place value and comparison',available:true},{topicId:'number',subtopicId:'estimation',label:'Estimate quantities',available:true}]
+  },
+  {
+    id:'g2-operations-fractions',path:'base',grade:2,strand:'B',strandName:'Number',topic:'Number',title:'Add, subtract, group, and share',duration:'35–40 min',
+    summary:'Addition and subtraction solve joining, separating, and comparing problems. Equal groups introduce multiplication and division, while equal shares introduce unit fractions.',
+    objectives:['Add and subtract two-digit numbers with flexible strategies.','Represent equal groups and equal sharing.','Identify halves, thirds, and fourths of wholes and sets.'],
+    concepts:['Regroup ten ones as one ten when it makes a calculation easier.','Three groups of four can be written 4 + 4 + 4 and described as 3 groups of 4.','Fractional parts must be equal: one fourth is one of four equal parts.'],
+    vocabulary:[{term:'regroup',meaning:'To exchange equal place-value units, such as ten ones for one ten.'},{term:'equal groups',meaning:'Groups containing the same number of objects.'},{term:'unit fraction',meaning:'One equal part of a whole, such as one half or one fourth.'}],
+    model:{title:'Connect equal groups and fractions',items:['3 groups of 4 = 12','12 shared by 3 = 4 each','1 of 4 equal parts = one fourth'],caption:'Groups describe repeated quantities; fractions describe equal parts of one whole or one set.'},
+    example:{prompt:'There are 4 plates with 3 crackers on each plate. How many crackers are there?',steps:['The plates are equal groups.','Write repeated addition: 3 + 3 + 3 + 3.','Combine the groups: 6, 9, 12.'],answer:'12 crackers'},
+    guidedPractice:{prompt:'Eight strawberries are shared equally by 2 children. How many does each child receive?',hint:'Deal one strawberry to each child until all eight are shared.',answer:'Each child receives 4 strawberries.'},
+    check:{prompt:'Which picture description shows one third?',choices:['1 of 3 equal parts shaded','1 of 2 equal parts shaded','3 of 4 equal parts shaded'],answer:'1 of 3 equal parts shaded',explanation:'One third means one of three equal parts.'},
+    misconception:'Naming a fraction by counting unequal pieces. The denominator tells how many equal parts make the whole.',
+    practiceLinks:[{topicId:'number',subtopicId:'addition',label:'Two-digit addition',available:true},{topicId:'number',subtopicId:'subtraction',label:'Two-digit subtraction',available:true},{topicId:'fractions',subtopicId:'numerator-and-denominator',label:'Equal fraction parts',available:true}]
+  },
+  {
+    id:'g2-patterns-code',path:'base',grade:2,strand:'C',strandName:'Algebra',topic:'Algebra',title:'Growing patterns, equality, and grid instructions',duration:'30–35 min',
+    summary:'Growing patterns change by a constant rule. Balanced equations express equality, and precise code can describe movement through a grid.',
+    objectives:['Extend a growing pattern and state its rule.','Find a missing value that keeps an equation balanced.','Write and follow an ordered sequence of movement instructions.'],
+    concepts:['A growing pattern has a term number and a value that changes according to a rule.','Both sides of an equal sign must represent the same amount.','Code instructions must name the action, amount, and order clearly.'],
+    vocabulary:[{term:'term',meaning:'One item or stage in a pattern.'},{term:'rule',meaning:'A description of how a pattern repeats or changes.'},{term:'algorithm',meaning:'An ordered set of instructions for completing a task.'}],
+    model:{title:'A pattern that grows by 3',items:['Term 1: 4','Term 2: 7','Term 3: 10','Term 4: 13'],caption:'The rule is start at 4 and add 3 each time. The difference between consecutive terms stays constant.'},
+    example:{prompt:'What number makes 18 + 7 = 20 + __ true?',steps:['Find the left value: 18 + 7 = 25.','The right side must also equal 25.','Solve 20 + 5 = 25.'],answer:'5'},
+    guidedPractice:{prompt:'Continue 6, 10, 14, 18, __ and state the rule.',hint:'Find the change from one term to the next.',answer:'22; start at 6 and add 4 each time.'},
+    check:{prompt:'Which instruction moves a character two squares right and one square up?',choices:['Right 2, then up 1','Up 2, then left 1','Right 1, then down 2'],answer:'Right 2, then up 1',explanation:'The instruction matches both the direction and the number of grid squares.'},
+    misconception:'Describing a growing pattern only by what it looks like. A complete rule states the starting value and the constant change.',
+    practiceLinks:[{topicId:'algebra',subtopicId:'number-patterns',label:'Growing number patterns',available:true},{topicId:'algebra',subtopicId:'missing-numbers',label:'Balanced equations',available:true}]
+  },
+  {
+    id:'g2-data',path:'base',grade:2,strand:'D',strandName:'Data',topic:'Data',title:'Collect, display, and compare data',duration:'30–35 min',
+    summary:'A good data investigation begins with a clear question. Data can be organized in tally tables, frequency tables, picture graphs, or bar graphs to reveal comparisons.',
+    objectives:['Create a question with clear response categories.','Organize categorical or discrete data in a table and graph.','Compare categories and support a conclusion with evidence.'],
+    concepts:['The data you collect must match the question you are trying to answer.','A graph needs a title, labelled categories, a scale, and accurate bar heights or symbols.','Differences can be described with comparison language such as more than, fewer than, or equal to.'],
+    vocabulary:[{term:'frequency',meaning:'The number of times a value or category occurs.'},{term:'scale',meaning:'The value represented by each interval or symbol on a graph.'},{term:'discrete data',meaning:'Countable data, such as the number of books read.'}],
+    model:{title:'Books read this month',items:['Asha  |||| 4','Ben   || 2','Chen  ||||| 5'],caption:'The tally marks show frequency. Chen read the most books, and Asha read two more books than Ben.'},
+    example:{prompt:'A graph shows 6 votes for cats, 4 for dogs, and 3 for fish. How many more votes did cats receive than fish?',steps:['Read the two required frequencies: cats 6 and fish 3.','The question asks for a comparison, so subtract.','Calculate 6 - 3 = 3.'],answer:'Cats received 3 more votes than fish.'},
+    guidedPractice:{prompt:'Using the same graph, how many votes were collected altogether?',hint:'Combine all three category frequencies.',answer:'6 + 4 + 3 = 13 votes.'},
+    check:{prompt:'What must a bar graph include so readers know what each bar represents?',choices:['Category labels','Decorative pictures only','Bars in random order'],answer:'Category labels',explanation:'Labels connect each bar to its category and make the display interpretable.'},
+    misconception:'Reading the tallest bar correctly but ignoring the graph scale. Always determine what each interval represents.',
+    practiceLinks:[{topicId:'data',subtopicId:'tables',label:'Tables and tally data',available:true},{topicId:'data',subtopicId:'bar-graphs',label:'Read bar graphs',available:true}]
+  },
+  {
+    id:'g2-spatial',path:'base',grade:2,strand:'E',strandName:'Spatial Sense',topic:'Spatial Sense',title:'Measure, tell time, locate, and build shapes',duration:'35–40 min',
+    summary:'Standard units make measurements comparable. Spatial language describes time, location, movement, and how two-dimensional and three-dimensional shapes can be composed or decomposed.',
+    objectives:['Measure length with centimetres or metres and choose a suitable unit.','Tell time to five-minute intervals and describe duration.','Describe locations, movements, and shape composition.'],
+    concepts:['Choose a unit that matches the size of the object: centimetres for a pencil and metres for a room.','The minute hand moves in five-minute intervals between hour numbers.','Shapes can be combined to make new shapes and taken apart in more than one way.'],
+    vocabulary:[{term:'centimetre',meaning:'A standard metric unit used for shorter lengths.'},{term:'duration',meaning:'How much time passes from start to finish.'},{term:'compose',meaning:'To combine smaller shapes to make a larger shape.'},{term:'location',meaning:'The position of an object relative to another object or reference point.'}],
+    model:{title:'Read 3:25 on an analog clock',items:['Hour hand: just past 3','Minute hand: on 5','5 groups of 5 minutes = 25'],caption:'The short hand shows the hour and the long hand counts minutes in groups of five.'},
+    example:{prompt:'A lesson starts at 10:10 and lasts 25 minutes. When does it end?',steps:['Start at 10:10.','Count forward four groups of 5 minutes to reach 10:30.','Count one more group of 5 minutes.'],answer:'10:35'},
+    guidedPractice:{prompt:'Would centimetres or metres be better for measuring a classroom?',hint:'Think about whether the length is close to a fingertip width or a large step.',answer:'Metres are the more suitable unit.'},
+    check:{prompt:'Which shape can be composed from two equal triangles joined along one side?',choices:['A larger triangle or quadrilateral','Only a circle','Only a sphere'],answer:'A larger triangle or quadrilateral',explanation:'The result depends on how the triangle edges are joined; straight-sided shapes can be composed in several ways.'},
+    misconception:'Beginning a ruler measurement at the ruler edge when the zero mark is elsewhere. Align the object with zero and read the endpoint.',
+    practiceLinks:[{topicId:'measurement',subtopicId:'length',label:'Measure and compare length',available:true},{topicId:'measurement',subtopicId:'time',label:'Tell and compare time',available:true},{topicId:'geometry',subtopicId:'properties-of-shapes',label:'Shape properties',available:true}]
+  },
+  {
+    id:'g2-money',path:'base',grade:2,strand:'F',strandName:'Financial Literacy',topic:'Money',title:'Make the same amount in different ways',duration:'25–30 min',
+    summary:'The same money value can be represented by different combinations of Canadian coins and bills. Flexible combinations help us count, compare, and prepare exact amounts.',
+    objectives:['Determine the total value of a collection of coins.','Represent an amount using two or more different combinations.','Explain why coin count and money value are not the same.'],
+    concepts:['Count coins by grouping equal values and skip-counting.','Equivalent combinations have the same total value even when they use different numbers of coins.','One dollar is equal to 100 cents, and a two-dollar coin is equal to 200 cents.'],
+    vocabulary:[{term:'combination',meaning:'A selection of coins or bills used together.'},{term:'equivalent',meaning:'Different representations that have the same value.'},{term:'exact amount',meaning:'A money total that matches a price without needing change.'}],
+    model:{title:'Three ways to make 50 cents',items:['2 quarters','5 dimes','10 nickels'],caption:'The number of coins changes, but each combination has a total value of 50 cents.'},
+    example:{prompt:'Show two ways to make 75 cents.',steps:['Begin with familiar coin values.','First combination: 3 quarters = 25 + 25 + 25.','Second combination: 1 quarter + 5 dimes = 25 + 50.','Check that both totals equal 75 cents.'],answer:'3 quarters, or 1 quarter and 5 dimes'},
+    guidedPractice:{prompt:'How can you make $2 using only loonies?',hint:'Each loonie is worth $1.',answer:'Use 2 loonies.'},
+    check:{prompt:'Which combination has the same value as one quarter?',choices:['Two dimes and one nickel','Two nickels','One dime and one nickel'],answer:'Two dimes and one nickel',explanation:'10 cents + 10 cents + 5 cents equals 25 cents, the value of one quarter.'},
+    misconception:'Assuming that more coins always means more money. Compare the combined values, not only the number of coins.',
+    practiceLinks:[{topicId:'measurement',subtopicId:'money',label:'Canadian coin combinations',available:true}]
   },
   {
     id:'integers-rationals',path:'advanced',grade:7,strand:'B',strandName:'Number',topic:'Number',title:'Integers and rational numbers',duration:'Preview',

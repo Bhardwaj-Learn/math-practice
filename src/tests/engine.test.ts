@@ -16,6 +16,65 @@ describe('validated generators',()=>{
   it('derives area, volume, algebra and conversions from shown values',()=>{for(const [topic,sub] of [['geometry','area'],['geometry','triangle-area'],['geometry','volume'],['algebra','two-step-equations'],['algebra','order-of-operations'],['measurement','unit-conversions']] as const)for(let i=0;i<100;i++){const q=generateQuestion(topic,sub,2);expect(Number.isFinite(Number(q.answer))).toBe(true);expect(q.prompt).not.toContain('undefined');}});
   it('has at least 15 teaching misconceptions',()=>expect(TUTOR_SCENARIOS.length).toBeGreaterThanOrEqual(15));
 });
+describe('Grade 2 generator families',()=>{
+  it('validates 1,000 place-value questions against the values shown',()=>{
+    for(let seed=0;seed<1000;seed++){
+      const question=generateQuestion('number','place-value',2,{seed,grade:2});
+      expect(question.curriculum.grade).toBe(2);
+      expect(question.generator.version).toBe(2);
+      expect(question.prompt).not.toContain('undefined');
+      if(question.prompt.startsWith('What is the value')){
+        const [,digit,place]=question.prompt.match(/digit (\d) in the ([a-z-]+) place/)!;
+        const placeValues:Record<string,number>={ones:1,tens:10,hundreds:100,thousands:1000,'ten-thousands':10000};
+        const expected=Number(digit)*placeValues[place];
+        expect(Number(question.answer)).toBe(expected);
+      }else if(question.prompt.startsWith('What number')){
+        const terms=question.prompt.match(/represented by (.+)\?/)![1].split(' + ').map(Number);
+        expect(Number(question.answer)).toBe(terms.reduce((sum,value)=>sum+value,0));
+      }else{
+        const [,left,right]=question.prompt.match(/greater: (\d+) or (\d+)/)!;
+        expect(Number(question.answer)).toBe(Math.max(Number(left),Number(right)));
+      }
+    }
+  });
+  it('validates 1,000 estimation questions and keeps Grade 2 values within 200',()=>{
+    for(let seed=0;seed<1000;seed++){
+      const question=generateQuestion('number','estimation',2,{seed,grade:2});
+      const [,left,right]=question.prompt.match(/Estimate (\d+) \+ (\d+)/)!;
+      const a=Number(left),b=Number(right);
+      expect(a).toBeLessThanOrEqual(200);
+      expect(b).toBeLessThanOrEqual(200);
+      expect(Number(question.answer)).toBe(Math.round(a/10)*10+Math.round(b/10)*10);
+    }
+  });
+  it('validates 1,000 table and bar-graph questions',()=>{
+    for(const subtopic of ['tables','bar-graphs'])for(let seed=0;seed<500;seed++){
+      const question=generateQuestion('data',subtopic,2,{seed,grade:2});
+      expect(question.curriculum.grade).toBe(2);
+      expect(question.generator.version).toBe(2);
+      expect(question.prompt).not.toContain('undefined');
+      if(question.choices)expect(question.choices).toContain(question.answer);
+      else expect(Number.isFinite(Number(question.answer))).toBe(true);
+    }
+  });
+  it('validates 1,000 Canadian coin-combination questions',()=>{
+    const values:Record<string,number>={toonie:200,loonie:100,quarter:25,dime:10,nickel:5};
+    for(let seed=0;seed<1000;seed++){
+      const question=generateQuestion('measurement','money',2,{seed,grade:2});
+      expect(question.curriculum.grade).toBe(2);
+      expect(question.generator.version).toBe(2);
+      if(question.prompt.startsWith('You have')){
+        const [,count,name]=question.prompt.match(/You have (\d+) (\w+)/)!;
+        expect(Number(question.answer)).toBe(Number(count)*values[name.replace(/s$/,'')]);
+      }else{
+        const target=Number(question.prompt.match(/value of (\d+) cents/)![1]);
+        const [,count,name]=question.answer.match(/(\d+) (\w+)/)!;
+        expect(Number(count)*values[name.replace(/s$/,'')]).toBe(target);
+        expect(question.choices).toContain(question.answer);
+      }
+    }
+  });
+});
 describe('curriculum coverage and traceability',()=>{
   it('classifies every visible skill and excludes missing generators from Base practice',()=>{
     expect(PRACTICE_SKILL_METADATA.size).toBe(allSubtopics.length);
@@ -69,6 +128,27 @@ describe('Grade 1 study lessons',()=>{
       expect(question.curriculum.grade).toBe(1);
       expect(Number(question.answer)).toBeGreaterThanOrEqual(0);
       expect([...question.prompt.matchAll(/\d+/g)].map(match=>Number(match[0])).every(value=>value<=50)).toBe(true);
+    }
+  });
+});
+describe('Grade 2 study lessons',()=>{
+  const gradeTwo=LESSONS.filter(lesson=>lesson.path==='base'&&lesson.grade===2);
+  it('covers all six Ontario strands with substantive study material',()=>{
+    expect(gradeTwo).toHaveLength(7);
+    for(const strand of ['A','B','C','D','E','F'])expect(gradeTwo.some(lesson=>lesson.strand===strand)).toBe(true);
+    for(const lesson of gradeTwo){
+      expect(lesson.objectives.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.concepts.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.vocabulary.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.example.steps.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.check.choices).toContain(lesson.check.answer);
+    }
+  });
+  it('only enables lesson practice when the mapped Grade 2 generator is available',()=>{
+    for(const lesson of gradeTwo)for(const link of lesson.practiceLinks.filter(link=>link.available)){
+      const skill=availableSubtopics.find(item=>item.topicId===link.topicId&&item.id===link.subtopicId);
+      expect(skill).toBeDefined();
+      expect(skill!.grades).toContain(2);
     }
   });
 });

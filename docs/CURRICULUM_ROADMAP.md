@@ -29,8 +29,8 @@ Build dedicated generator families for every Grade 1–5 expectation. Each skill
 
 ### Current lesson progress
 
-- Grade 1: seven first-pass study lessons covering Strands A–F, with goals, vocabulary, visual models, worked examples, guided practice, knowledge checks, misconceptions, and safe practice links.
-- Grades 2–5: planned next, one grade at a time alongside aligned generator families.
+- Grades 1–2: seven first-pass study lessons per grade covering Strands A–F, with goals, vocabulary, visual models, worked examples, guided practice, knowledge checks, misconceptions, and safe practice links.
+- Grades 3–5: planned next, one grade at a time alongside aligned generator families.
 
 ## Phase 3 — Advanced Grades 6–8
 
