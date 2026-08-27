@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateQuestion, TUTOR_SCENARIOS } from '../engine/generators';
+import { BASE_CURRICULUM, PRACTICE_SKILL_METADATA, coverageCounts } from '../data/curriculum';
+import { allSubtopics, availableSubtopics } from '../data/topics';
 import { equivalentFraction, isCorrectAnswer, simplify } from '../engine/math';
 import { updateMastery, weightedSubtopic } from '../engine/mastery';
 import type { AnswerRecord, MasteryRecord } from '../types';
@@ -12,6 +14,33 @@ describe('validated generators',()=>{
   it('creates valid triangle angles',()=>{for(let i=0;i<300;i++){const q=generateQuestion('geometry','angles-in-triangles',2);const shown=[...q.prompt.matchAll(/(\d+)°/g)].map(x=>Number(x[1]));expect(shown[0]+shown[1]+Number(q.answer)).toBe(180);expect(Number(q.answer)).toBeGreaterThan(0);}});
   it('derives area, volume, algebra and conversions from shown values',()=>{for(const [topic,sub] of [['geometry','area'],['geometry','triangle-area'],['geometry','volume'],['algebra','two-step-equations'],['algebra','order-of-operations'],['measurement','unit-conversions']] as const)for(let i=0;i<100;i++){const q=generateQuestion(topic,sub,2);expect(Number.isFinite(Number(q.answer))).toBe(true);expect(q.prompt).not.toContain('undefined');}});
   it('has at least 15 teaching misconceptions',()=>expect(TUTOR_SCENARIOS.length).toBeGreaterThanOrEqual(15));
+});
+describe('curriculum coverage and traceability',()=>{
+  it('classifies every visible skill and excludes missing generators from Base practice',()=>{
+    expect(PRACTICE_SKILL_METADATA.size).toBe(allSubtopics.length);
+    expect(availableSubtopics.length).toBeGreaterThan(0);
+    expect(availableSubtopics.every(skill=>skill.coverage!=='missing'&&skill.grades.some(grade=>grade<=5))).toBe(true);
+    expect(allSubtopics.some(skill=>skill.coverage==='missing')).toBe(true);
+  });
+  it('audits every Grade 1–5 Ontario strand',()=>{
+    const counts=coverageCounts();
+    expect(BASE_CURRICULUM).toHaveLength(30);
+    for(const grade of [1,2,3,4,5])for(const strand of ['A','B','C','D','E','F'])expect(BASE_CURRICULUM.some(row=>row.grade===grade&&row.strand===strand)).toBe(true);
+    expect(counts.dedicated+counts.partial+counts.missing).toBe(BASE_CURRICULUM.length);
+  });
+  it('adds reproducible curriculum and generator metadata to every supported question',()=>{
+    for(const skill of availableSubtopics){
+      const first=generateQuestion(skill.topicId,skill.id,2,{seed:12345});
+      const again=generateQuestion(skill.topicId,skill.id,2,{seed:12345});
+      expect(again.prompt).toBe(first.prompt);
+      expect(again.answer).toBe(first.answer);
+      expect(again.generator.fingerprint).toBe(first.generator.fingerprint);
+      expect(first.generator.seed).toBe(12345);
+      expect(first.curriculum.jurisdiction).toBe('Ontario');
+      expect(first.curriculum.grade).toBeLessThanOrEqual(5);
+      expect(first.curriculum.objective.length).toBeGreaterThan(20);
+    }
+  });
 });
 describe('mastery and adaptation',()=>{
   const question=generateQuestion('decimals','comparing-decimals',2);

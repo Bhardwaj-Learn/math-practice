@@ -1,12 +1,18 @@
-import { allSubtopics } from '../data/topics';
-import type { Difficulty, Question, TopicId } from '../types';
+import { practiceSkillMetadata } from '../data/curriculum';
+import { availableSubtopics } from '../data/topics';
+import type { Difficulty, Grade, Question, TopicId } from '../types';
 import { gcd, round, simplify } from './math';
 
-const r=(min:number,max:number)=>Math.floor(Math.random()*(max-min+1))+min;
+export interface QuestionGenerationOptions { seed?:number; grade?:Grade }
+let activeRng=Math.random, activeSeed=0, requestedGrade:Grade|undefined;
+const seededRng=(seed:number)=>{let state=seed>>>0;return()=>{state+=0x6D2B79F5;let value=state;value=Math.imul(value^value>>>15,value|1);value^=value+Math.imul(value^value>>>7,value|61);return((value^value>>>14)>>>0)/4294967296;}};
+const withGeneration=<T,>(options:QuestionGenerationOptions,make:()=>T):T=>{const previous=[activeRng,activeSeed,requestedGrade] as const;activeSeed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0;activeRng=seededRng(activeSeed);requestedGrade=options.grade;try{return make();}finally{[activeRng,activeSeed,requestedGrade]=previous;}};
+const r=(min:number,max:number)=>Math.floor(activeRng()*(max-min+1))+min;
 const pick=<T,>(a:readonly T[])=>a[r(0,a.length-1)];
-const shuffle=<T,>(a:T[])=>[...a].sort(()=>Math.random()-.5);
+const shuffle=<T,>(a:T[])=>{const copy=[...a];for(let i=copy.length-1;i>0;i--){const j=r(0,i);[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
+const hash=(value:string)=>{let result=2166136261;for(let i=0;i<value.length;i++){result^=value.charCodeAt(i);result=Math.imul(result,16777619);}return (result>>>0).toString(36);};
 let counter=0;
-const q=(topicId:TopicId,subtopicId:string,difficulty:Difficulty,type:Question['type'],prompt:string,answer:string,explanation:string,choices?:string[],teachingTip?:string):Question=>({id:`q-${Date.now()}-${counter++}`,topicId,subtopicId,difficulty,type,prompt,answer,explanation,choices:choices?shuffle([...new Set(choices)]):undefined,teachingTip});
+const q=(topicId:TopicId,subtopicId:string,difficulty:Difficulty,type:Question['type'],prompt:string,answer:string,explanation:string,choices?:string[],teachingTip?:string):Question=>{const metadata=practiceSkillMetadata(topicId,subtopicId),grade=requestedGrade&&metadata.grades.includes(requestedGrade)?requestedGrade:metadata.grades[Math.min(metadata.grades.length-1,difficulty-1)],family=`${topicId}.${subtopicId}`;return{id:`q-${Date.now()}-${counter++}`,topicId,subtopicId,difficulty,type,prompt,answer,explanation,choices:choices?shuffle([...new Set(choices)]):undefined,teachingTip,curriculum:{jurisdiction:'Ontario',curriculumVersion:'2020',path:grade<=5?'base':'advanced',grade,strand:metadata.strand,skillId:`on-g${grade}-${family.replace('.','-')}`,objective:metadata.objective},generator:{family,version:1,seed:activeSeed,fingerprint:hash(`${family}|${prompt}|${answer}`)}};};
 const mc=(topic:TopicId,sub:string,d:Difficulty,prompt:string,answer:string,wrong:string[],explanation:string,tip?:string)=>q(topic,sub,d,'multiple-choice',prompt,answer,explanation,[answer,...wrong.filter(x=>x!==answer)].slice(0,4),tip);
 
 function decimal(sub:string,d:Difficulty){
@@ -76,6 +82,6 @@ export const TUTOR_SCENARIOS = [
  ['number','division','24 ÷ 6 = 6 because 6 is in the question.','The student is guessing rather than relating division to multiplication.','Ask: 6 times what equals 24?'],
  ['fractions','fraction-of-a-quantity','3/4 of 20 is 15 because 20 − 5 = 15.','The answer is right but the reasoning does not generalize.','Divide by 4 to find one quarter, then multiply by 3.']
 ] as const;
-export function tutorQuestion(index?:number):Question{const s=TUTOR_SCENARIOS[index??r(0,TUTOR_SCENARIOS.length-1)];return mc(s[0] as TopicId,s[1],4,`A student says: “${s[2]}” What is the main misunderstanding?`,s[3],shuffle(TUTOR_SCENARIOS.filter(x=>x!==s).map(x=>x[3])).slice(0,3),`Diagnose → Simplify → Show → Practice → Check. ${s[4]}`,s[4]);}
-export function generateQuestion(topicId:TopicId,subtopicId:string,difficulty:Difficulty=2):Question{switch(topicId){case'decimals':return decimal(subtopicId,difficulty);case'fractions':return fraction(subtopicId,difficulty);case'geometry':return geometry(subtopicId,difficulty);case'algebra':return algebra(subtopicId,difficulty);case'measurement':return measurement(subtopicId,difficulty);case'data':return data(subtopicId,difficulty);case'number':return numberQ(subtopicId,difficulty);default:return word(subtopicId,difficulty);}}
-export const randomQuestion=(difficulty:Difficulty=2)=>{const item=pick(allSubtopics);return generateQuestion(item.topicId,item.id,difficulty);};
+export function tutorQuestion(index?:number,options:QuestionGenerationOptions={}):Question{return withGeneration(options,()=>{const pool=TUTOR_SCENARIOS.filter(s=>practiceSkillMetadata(s[0] as TopicId,s[1]).grades.some(grade=>grade<=5)),s=pool[index==null?r(0,pool.length-1):index%pool.length];return mc(s[0] as TopicId,s[1],4,`A student says: “${s[2]}” What is the main misunderstanding?`,s[3],shuffle(pool.filter(x=>x!==s).map(x=>x[3])).slice(0,3),`Diagnose → Simplify → Show → Practice → Check. ${s[4]}`,s[4]);});}
+export function generateQuestion(topicId:TopicId,subtopicId:string,difficulty:Difficulty=2,options:QuestionGenerationOptions={}):Question{return withGeneration(options,()=>{switch(topicId){case'decimals':return decimal(subtopicId,difficulty);case'fractions':return fraction(subtopicId,difficulty);case'geometry':return geometry(subtopicId,difficulty);case'algebra':return algebra(subtopicId,difficulty);case'measurement':return measurement(subtopicId,difficulty);case'data':return data(subtopicId,difficulty);case'number':return numberQ(subtopicId,difficulty);default:return word(subtopicId,difficulty);}});}
+export const randomQuestion=(difficulty:Difficulty=2,options:QuestionGenerationOptions={})=>{const item=availableSubtopics[Math.floor(Math.random()*availableSubtopics.length)];return generateQuestion(item.topicId,item.id,difficulty,options);};

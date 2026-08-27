@@ -2,7 +2,7 @@
 
 A mobile-first, offline-capable math practice app. It combines generated questions, subtopic-level mastery tracking, adaptive recommendations, baseline assessment, mistake review, concept lessons, and a dedicated tutor-challenge mode. All learner data stays in IndexedDB on the current device.
 
-The Lessons section separates **Base (Grades 1–5)** foundations from an **Advanced (Grades 6–9)** concept preview. Full adaptive question coverage currently remains focused on the Base proof of concept; see [the curriculum roadmap](docs/CURRICULUM_ROADMAP.md) for the staged expansion plan.
+The Lessons section separates **Base (Grades 1–5)** foundations from an **Advanced (Grades 6–9)** concept preview. Full adaptive question coverage currently remains focused on the Base proof of concept; see [the curriculum roadmap](docs/CURRICULUM_ROADMAP.md) for the staged expansion plan and [the Base curriculum audit](docs/BASE_CURRICULUM_AUDIT.md) for the current Ontario Grades 1–5 gaps.
 
 ## Run locally
 
@@ -46,8 +46,8 @@ The Vite base is relative (`./`), and the manifest/service-worker paths are subd
 
 - `src/engine` — pure generators, math validation, mastery and adaptive selection
 - `src/storage` — centralized, versioned IndexedDB repository and backup validation
-- `src/data` — topic and subtopic catalog
+- `src/data` — topic catalog, Ontario curriculum audit, and structured skill metadata
 - `src/tests` — generator, adaptive, mastery, backup, and reset tests
 - `public` — manifest, icon, and cache-first service worker
 
-The learning engine depends on TypeScript interfaces rather than browser persistence, so another repository or backend can replace IndexedDB later.
+Every newly generated question carries curriculum, grade, strand, generator-version, reproducible-seed, and duplicate-fingerprint metadata. The learning engine depends on TypeScript interfaces rather than browser persistence, so another repository or backend can replace IndexedDB later.
