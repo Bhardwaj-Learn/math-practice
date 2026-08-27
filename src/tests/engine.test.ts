@@ -5,7 +5,8 @@ import { allSubtopics, availableSubtopics } from '../data/topics';
 import { LESSONS } from '../data/lessons';
 import { equivalentFraction, isCorrectAnswer, simplify } from '../engine/math';
 import { updateMastery, weightedSubtopic } from '../engine/mastery';
-import type { AnswerRecord, MasteryRecord } from '../types';
+import { buildSessionQuestions } from '../engine/sessionBuilder';
+import type { AnswerRecord, MasteryRecord, SessionConfig } from '../types';
 
 describe('fraction arithmetic',()=>{
   it('simplifies and accepts equivalent answers',()=>{expect(simplify(18,24)).toEqual([3,4]);expect(equivalentFraction('3/4','6/8')).toBe(true);expect(isCorrectAnswer({type:'fraction',answer:'2/3'},'8/12')).toBe(true);});
@@ -166,6 +167,23 @@ describe('Grade 2 study lessons',()=>{
       expect(skill).toBeDefined();
       expect(skill!.grades).toContain(2);
     }
+  });
+});
+describe('curated printable sessions',()=>{
+  it('builds the requested number of questions from only the chosen grade and skill',()=>{
+    const config:SessionConfig={count:5,style:'standard',mix:'balanced',topicIds:['data'],subtopicIds:['bar-graphs'],path:'base',grade:2};
+    const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
+    expect(questions).toHaveLength(5);
+    expect(questions.every(question=>question.topicId==='data'&&question.subtopicId==='bar-graphs')).toBe(true);
+    expect(questions.every(question=>question.curriculum.grade===2)).toBe(true);
+    expect(questions.every(question=>question.visual?.type==='bar-graph')).toBe(true);
+    expect(new Set(questions.map(question=>question.generator.fingerprint)).size).toBe(5);
+  });
+  it('keeps tutor sessions at the selected question count',()=>{
+    const config:SessionConfig={count:10,style:'challenge',mix:'tutor',topicIds:[],subtopicIds:[],path:'base',grade:2};
+    const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
+    expect(questions).toHaveLength(10);
+    expect(questions.every(question=>question.curriculum.grade===2)).toBe(true);
   });
 });
 describe('mastery and adaptation',()=>{
