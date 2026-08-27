@@ -53,6 +53,22 @@ describe('Grade 2 generator families',()=>{
       expect(question.curriculum.grade).toBe(2);
       expect(question.generator.version).toBe(2);
       expect(question.prompt).not.toContain('undefined');
+      if(subtopic==='bar-graphs'){
+        expect(question.visual?.type).toBe('bar-graph');
+        const graph=question.visual!;
+        expect(graph.bars).toHaveLength(3);
+        expect(new Set(graph.bars.map(bar=>bar.value)).size).toBe(3);
+        expect(graph.bars.every(bar=>bar.value>=2&&bar.value<=12)).toBe(true);
+        expect(graph.tickStep).toBe(1);
+        expect(question.prompt).not.toContain('||||');
+        const values=graph.bars.map(bar=>bar.value);
+        if(question.prompt.includes('greatest frequency'))expect(question.answer).toBe(graph.bars.find(bar=>bar.value===Math.max(...values))!.label);
+        else if(question.prompt.includes('altogether'))expect(Number(question.answer)).toBe(values.reduce((sum,value)=>sum+value,0));
+        else expect(Number(question.answer)).toBe(Math.max(...values)-Math.min(...values));
+      }else{
+        expect(question.visual).toBeUndefined();
+        expect(question.prompt).toContain('A frequency table shows');
+      }
       if(question.choices)expect(question.choices).toContain(question.answer);
       else expect(Number.isFinite(Number(question.answer))).toBe(true);
     }

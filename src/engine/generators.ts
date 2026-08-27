@@ -1,6 +1,6 @@
 import { practiceSkillMetadata } from '../data/curriculum';
 import { availableSubtopics } from '../data/topics';
-import type { Difficulty, Grade, Question, TopicId } from '../types';
+import type { Difficulty, Grade, Question, QuestionVisual, TopicId } from '../types';
 import { gcd, round, simplify } from './math';
 
 export interface QuestionGenerationOptions { seed?:number; grade?:Grade }
@@ -13,8 +13,8 @@ const shuffle=<T,>(a:T[])=>{const copy=[...a];for(let i=copy.length-1;i>0;i--){c
 const hash=(value:string)=>{let result=2166136261;for(let i=0;i<value.length;i++){result^=value.charCodeAt(i);result=Math.imul(result,16777619);}return (result>>>0).toString(36);};
 let counter=0;
 const GENERATOR_VERSIONS:Record<string,number>={'number.place-value':2,'number.estimation':2,'data.tables':2,'data.bar-graphs':2,'measurement.money':2};
-const q=(topicId:TopicId,subtopicId:string,difficulty:Difficulty,type:Question['type'],prompt:string,answer:string,explanation:string,choices?:string[],teachingTip?:string):Question=>{const metadata=practiceSkillMetadata(topicId,subtopicId),grade=requestedGrade&&metadata.grades.includes(requestedGrade)?requestedGrade:metadata.grades[Math.min(metadata.grades.length-1,difficulty-1)],family=`${topicId}.${subtopicId}`;return{id:`q-${Date.now()}-${counter++}`,topicId,subtopicId,difficulty,type,prompt,answer,explanation,choices:choices?shuffle([...new Set(choices)]):undefined,teachingTip,curriculum:{jurisdiction:'Ontario',curriculumVersion:'2020',path:grade<=5?'base':'advanced',grade,strand:metadata.strand,skillId:`on-g${grade}-${family.replace('.','-')}`,objective:metadata.objective},generator:{family,version:GENERATOR_VERSIONS[family]??1,seed:activeSeed,fingerprint:hash(`${family}|${prompt}|${answer}`)}};};
-const mc=(topic:TopicId,sub:string,d:Difficulty,prompt:string,answer:string,wrong:string[],explanation:string,tip?:string)=>q(topic,sub,d,'multiple-choice',prompt,answer,explanation,[answer,...wrong.filter(x=>x!==answer)].slice(0,4),tip);
+const q=(topicId:TopicId,subtopicId:string,difficulty:Difficulty,type:Question['type'],prompt:string,answer:string,explanation:string,choices?:string[],teachingTip?:string,visual?:QuestionVisual):Question=>{const metadata=practiceSkillMetadata(topicId,subtopicId),grade=requestedGrade&&metadata.grades.includes(requestedGrade)?requestedGrade:metadata.grades[Math.min(metadata.grades.length-1,difficulty-1)],family=`${topicId}.${subtopicId}`;return{id:`q-${Date.now()}-${counter++}`,topicId,subtopicId,difficulty,type,prompt,answer,explanation,choices:choices?shuffle([...new Set(choices)]):undefined,teachingTip,visual,curriculum:{jurisdiction:'Ontario',curriculumVersion:'2020',path:grade<=5?'base':'advanced',grade,strand:metadata.strand,skillId:`on-g${grade}-${family.replace('.','-')}`,objective:metadata.objective},generator:{family,version:GENERATOR_VERSIONS[family]??1,seed:activeSeed,fingerprint:hash(`${family}|${prompt}|${answer}|${visual?JSON.stringify(visual):''}`)}};};
+const mc=(topic:TopicId,sub:string,d:Difficulty,prompt:string,answer:string,wrong:string[],explanation:string,tip?:string,visual?:QuestionVisual)=>q(topic,sub,d,'multiple-choice',prompt,answer,explanation,[answer,...wrong.filter(x=>x!==answer)].slice(0,4),tip,visual);
 
 function decimal(sub:string,d:Difficulty){
   if(sub==='comparing-decimals'){const a=round(r(1,95)/10**r(1,2),2),b=round(r(1,95)/10**r(1,2),2);const ans=a>b?String(a):a<b?String(b):'equal';return mc('decimals',sub,d,`Which is greater: ${a} or ${b}?`,ans,[String(a),String(b),'equal'],`Write both decimals with the same number of decimal places, then compare place values.`,'Use a place-value chart or compare the numbers as money.');}
@@ -62,7 +62,19 @@ function measurement(sub:string,d:Difficulty){
 }
 function data(sub:string,d:Difficulty){
   if(sub==='simple-probability'){const red=r(1,7),blue=r(1,7),total=red+blue,[sn,sd]=simplify(red,total);return q('data',sub,d,'fraction',`A bag has ${red} red and ${blue} blue counters. What is the probability of red?`,`${sn}/${sd}`,`There are ${red} favourable outcomes out of ${total} total, simplified to ${sn}/${sd}.`);}
-  if(sub==='tables'||sub==='bar-graphs'){const grade=requestedGrade??2,max=grade===1?8:grade===2?12:20,names=shuffle(['Apples','Bananas','Oranges','Pears']).slice(0,3),values=names.map(()=>r(2,max));if(new Set(values).size===1)values[2]=Math.min(max,values[2]+1);const rows=names.map((name,index)=>sub==='tables'?`${name}: ${values[index]}`:`${name}: ${'|'.repeat(values[index])} (${values[index]})`).join('; '),mode=r(0,2);if(mode===0){const greatest=Math.max(...values),answer=names[values.indexOf(greatest)];return mc('data',sub,d,`${sub==='tables'?'A frequency table':'A bar graph'} shows ${rows}. Which category has the greatest frequency?`,answer,names.filter(name=>name!==answer),`${answer} has ${greatest}, the greatest frequency shown.`,'Read the labels and scale before comparing categories.');}if(mode===1){const total=values.reduce((sum,value)=>sum+value,0);return q('data',sub,d,'numeric',`${sub==='tables'?'A frequency table':'A bar graph'} shows ${rows}. How many responses are shown altogether?`,String(total),`Add all category frequencies: ${values.join(' + ')} = ${total}.`);}const high=Math.max(...values),low=Math.min(...values),difference=high-low;return q('data',sub,d,'numeric',`${sub==='tables'?'A frequency table':'A bar graph'} shows ${rows}. How many more responses are in the largest category than the smallest?`,String(difference),`Subtract the smallest frequency, ${low}, from the largest, ${high}: ${difference}.`);}
+  if(sub==='tables'||sub==='bar-graphs'){
+    const grade=requestedGrade??2,max=grade===1?8:grade===2?12:20;
+    const names=shuffle(['Apples','Bananas','Oranges','Pears']).slice(0,3);
+    const values=shuffle(Array.from({length:max-1},(_,index)=>index+2)).slice(0,3);
+    const rows=names.map((name,index)=>`${name}: ${values[index]}`).join('; ');
+    const visual:QuestionVisual|undefined=sub==='bar-graphs'?{type:'bar-graph',title:'Favourite fruit survey',xLabel:'Fruit',yLabel:'Number of votes',tickStep:grade<=2?1:2,bars:names.map((label,index)=>({label,value:values[index]}))}:undefined;
+    const source=sub==='tables'?`A frequency table shows ${rows}.`:'Use the bar graph to answer the question.';
+    const mode=r(0,2);
+    if(mode===0){const greatest=Math.max(...values),answer=names[values.indexOf(greatest)];return mc('data',sub,d,`${source} Which category has the greatest frequency?`,answer,names.filter(name=>name!==answer),`${answer} has ${greatest}, the greatest frequency shown.`,'Read the labels and scale before comparing categories.',visual);}
+    if(mode===1){const total=values.reduce((sum,value)=>sum+value,0);return q('data',sub,d,'numeric',`${source} How many responses are shown altogether?`,String(total),`Add all category frequencies: ${values.join(' + ')} = ${total}.`,undefined,'Read each bar at its top edge, then combine the values.',visual);}
+    const high=Math.max(...values),low=Math.min(...values),difference=high-low;
+    return q('data',sub,d,'numeric',`${source} How many more responses are in the largest category than the smallest?`,String(difference),`Subtract the smallest frequency, ${low}, from the largest, ${high}: ${difference}.`,undefined,'Use the vertical scale to read both bar heights before subtracting.',visual);
+  }
   const mean=r(3,15),offset=r(1,4),vals=[mean-offset,mean,mean+offset];return q('data',sub,d,'numeric',`What is the mean of ${vals.join(', ')}?`,String(mean),`Add the values and divide by ${vals.length}: ${vals.reduce((a,b)=>a+b,0)} ÷ ${vals.length} = ${mean}.`);
 }
 function numberQ(sub:string,d:Difficulty){
