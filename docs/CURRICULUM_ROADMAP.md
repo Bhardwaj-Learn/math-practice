@@ -36,6 +36,13 @@ Build dedicated generator families for every Grade 1–5 expectation. Each skill
 
 Add integers, fraction multiplication/division, ratios and rates, percentages, powers, scientific notation, transformations, circles, surface area, Pythagorean theorem, sampling, scatter plots, experimental probability, budgets, interest, and exchange rates.
 
+### Current practice progress
+
+- Grade 6: triangle-angle sums and two-step equations.
+- Grade 7: exponents, perfect squares, square roots, circle circumference and area, and prism volume.
+- Grade 8: exponents and exact or estimated square roots.
+- Still planned: the remaining Number, Algebra, Data, Spatial Sense, and Financial Literacy expectations. Cube roots are reserved for later enrichment rather than labelled as a regular Grade 8 expectation.
+
 ## Phase 4 — Grade 9 MTH1W
 
 Add full coverage for Ontario Grade 9 Number, Algebra, Data, Geometry and Measurement, and Financial Literacy, with mathematical modelling and coding embedded across strands.

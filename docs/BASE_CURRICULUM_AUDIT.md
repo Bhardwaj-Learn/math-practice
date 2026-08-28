@@ -22,7 +22,7 @@ The existing proof of concept is therefore **not yet a complete Grades 1–5 cur
 | B — Number | Four operations, several fraction skills, decimal place value and operations, Grade 1–5 whole-number place value, Grade 2 estimation | Visual models, tighter grade bounds beyond Grade 2, broader estimation, fraction–decimal connections |
 | C — Algebra | Missing values, patterns, equations, order of operations | Coding in every grade, equality models, explicit mathematical modelling |
 | D — Data | Frequency-table and bar-graph interpretation, mean, and simple probability | Data collection, graph construction, line graphs, distribution comparison, experimental probability |
-| E — Spatial sense | Angle classification, perimeter, area, triangle area, volume, metric conversions, elapsed time | Shape composition, location and movement, coordinate grids, symmetry, transformations, visual measurement |
+| E — Spatial sense | Angle classification, perimeter, rectangle and triangle area, metric conversions, elapsed time | Parallelogram-area variety, shape composition, location and movement, coordinate grids, symmetry, transformations, visual measurement |
 | F — Financial literacy | Grade 2 equivalent coin combinations and Grade 3–5 cash price and change calculations | Grade 1 coin and bill recognition, payment methods, budgets, saving, financial decisions |
 
 ## Safety correction

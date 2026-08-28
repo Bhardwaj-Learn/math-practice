@@ -4,14 +4,30 @@ import type { QuestionVisual as QuestionVisualData } from '../types';
 interface QuestionVisualProps { visual:QuestionVisualData }
 
 export default function QuestionVisual({visual}:QuestionVisualProps){
-  if(visual.type!=='bar-graph')return null;
+  const titleId=useId(),descriptionId=useId();
+  if(visual.type==='circle-diagram'){
+    const width=520,height=300,cx=260,cy=150,radius=105;
+    const line=visual.measurement==='radius'
+      ?{x1:cx,y1:cy,x2:cx+radius,y2:cy}
+      :{x1:cx-radius,y1:cy,x2:cx+radius,y2:cy};
+    return <figure className="question-visual circle-visual">
+      <figcaption><b>{visual.title}</b><span>Given {visual.measurement}: {visual.value} {visual.unit}</span></figcaption>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${titleId} ${descriptionId}`}>
+        <title id={titleId}>{visual.title}</title>
+        <desc id={descriptionId}>A circle with its {visual.measurement} labelled {visual.value} {visual.unit}.</desc>
+        <circle className="circle-shape" cx={cx} cy={cy} r={radius}/>
+        <line className="circle-measure" {...line}/>
+        <circle className="circle-centre" cx={cx} cy={cy} r="5"/>
+        <text className="circle-label" x={visual.measurement==='radius'?cx+radius/2:cx} y={cy-16} textAnchor="middle">{visual.measurement==='radius'?'r':'d'} = {visual.value} {visual.unit}</text>
+      </svg>
+    </figure>;
+  }
   const width=640,height=360,left=68,right=24,top=28,bottom=72;
   const plotWidth=width-left-right,plotHeight=height-top-bottom;
   const largest=Math.max(...visual.bars.map(bar=>bar.value));
   const maximum=Math.max(visual.tickStep,Math.ceil(largest/visual.tickStep)*visual.tickStep);
   const ticks=Array.from({length:maximum/visual.tickStep+1},(_,index)=>index*visual.tickStep);
   const slot=plotWidth/visual.bars.length,barWidth=Math.min(104,slot*.55);
-  const titleId=useId(),descriptionId=useId();
   const description=visual.bars.map(bar=>`${bar.label}: ${bar.value}`).join(', ');
   const fills=['#24746c','#df694d','#e8a95c','#6579a6'];
 

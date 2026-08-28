@@ -19,8 +19,8 @@ export function availableSessionGrades(config:SessionConfig):Grade[]{
   const grades=availableSubtopics
     .filter(skill=>matchesSelection(config,skill.topicId,skill.id))
     .flatMap(skill=>skill.grades)
-    .filter(grade=>grade<=5);
-  return ([1,2,3,4,5] as Grade[]).filter(grade=>grades.includes(grade));
+    .filter(grade=>grade<=8);
+  return ([1,2,3,4,5,6,7,8] as Grade[]).filter(grade=>grades.includes(grade));
 }
 
 export function buildSessionQuestions({config,mastery,profileId,baseline=false}:BuildSessionOptions):Question[]{

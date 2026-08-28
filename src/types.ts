@@ -10,7 +10,8 @@ export interface Topic { id: TopicId; name: string; icon: string; subtopics: ({ 
 export interface CurriculumTrace { jurisdiction:'Ontario'; curriculumVersion:'2020'; path:LearningPath; grade:Grade; strand:OntarioStrandCode; skillId:string; objective:string }
 export interface GeneratorTrace { family:string; version:number; seed:number; fingerprint:string }
 export interface BarGraphVisual { type:'bar-graph'; title:string; xLabel:string; yLabel:string; tickStep:number; bars:{label:string;value:number}[] }
-export type QuestionVisual = BarGraphVisual;
+export interface CircleDiagramVisual { type:'circle-diagram'; title:string; measurement:'radius'|'diameter'; value:number; unit:string }
+export type QuestionVisual = BarGraphVisual|CircleDiagramVisual;
 export interface Question { id:string; topicId:TopicId; subtopicId:string; difficulty:Difficulty; type:QuestionType; prompt:string; choices?:string[]; answer:string; explanation:string; teachingTip?:string; tags?:string[]; visual?:QuestionVisual; curriculum:CurriculumTrace; generator:GeneratorTrace }
 export interface AnswerRecord { id:string; profileId:string; question:Question; answer:string; correct:boolean; didntKnow:boolean; timestamp:string }
 export interface MasteryRecord { id:string; profileId:string; topicId:TopicId; subtopicId:string; totalAttempted:number; totalCorrect:number; totalIncorrect:number; recentResults:boolean[]; masteryScore:number; difficulty:Difficulty; lastPracticed:string; consecutiveCorrect:number; consecutiveIncorrect:number; wasWeak:boolean; improved:boolean }

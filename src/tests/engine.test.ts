@@ -17,6 +17,51 @@ describe('validated generators',()=>{
   it('derives area, volume, algebra and conversions from shown values',()=>{for(const [topic,sub] of [['geometry','area'],['geometry','triangle-area'],['geometry','volume'],['algebra','two-step-equations'],['algebra','order-of-operations'],['measurement','unit-conversions']] as const)for(let i=0;i<100;i++){const q=generateQuestion(topic,sub,2);expect(Number.isFinite(Number(q.answer))).toBe(true);expect(q.prompt).not.toContain('undefined');}});
   it('has at least 15 teaching misconceptions',()=>expect(TUTOR_SCENARIOS.length).toBeGreaterThanOrEqual(15));
 });
+describe('Grade 6–8 generator families',()=>{
+  it('calculates Grade 7 circumference and area from the circle diagram',()=>{
+    for(const subtopic of ['circle-circumference','circle-area'])for(let seed=0;seed<250;seed++){
+      const question=generateQuestion('geometry',subtopic,3,{seed,grade:7});
+      expect(question.curriculum.grade).toBe(7);
+      expect(question.curriculum.path).toBe('advanced');
+      expect(question.visual?.type).toBe('circle-diagram');
+      const visual=question.visual!;
+      expect(visual.type).toBe('circle-diagram');
+      if(visual.type!=='circle-diagram')continue;
+      const radius=visual.measurement==='radius'?visual.value:visual.value/2;
+      const expected=subtopic==='circle-area'?Number((3.14*radius*radius).toFixed(2)):Number((2*3.14*radius).toFixed(2));
+      expect(Number(question.answer)).toBe(expected);
+    }
+  });
+  it('keeps exponent, perfect-square, and square-root questions mathematically valid',()=>{
+    for(let seed=0;seed<250;seed++){
+      const exponent=generateQuestion('number','exponents',3,{seed,grade:7});
+      expect(exponent.curriculum.grade).toBe(7);
+      expect(exponent.prompt).not.toContain('undefined');
+      if(exponent.type==='numeric'){
+        const [,base,power]=exponent.prompt.match(/(\d+)\^(\d+)/)!;
+        expect(Number(exponent.answer)).toBe(Number(base)**Number(power));
+      }else expect(exponent.choices).toContain(exponent.answer);
+
+      const perfect=generateQuestion('number','perfect-squares',3,{seed,grade:7});
+      expect(Number.isInteger(Math.sqrt(Number(perfect.answer)))).toBe(true);
+      expect(perfect.choices).toContain(perfect.answer);
+
+      const root=generateQuestion('number','square-roots',3,{seed,grade:8});
+      expect(root.curriculum.grade).toBe(8);
+      const radicand=Number(root.prompt.match(/√(\d+)/)![1]);
+      const places=root.prompt.startsWith('Estimate')?1:0;
+      expect(Number(root.answer)).toBe(Number(Math.sqrt(radicand).toFixed(places)));
+    }
+  });
+  it('maps the reviewed advanced skills to their Ontario grade bands',()=>{
+    expect(allSubtopics.find(skill=>skill.topicId==='geometry'&&skill.id==='volume')?.grades).toEqual([7]);
+    expect(allSubtopics.find(skill=>skill.id==='circle-circumference')?.grades).toEqual([7]);
+    expect(allSubtopics.find(skill=>skill.id==='circle-area')?.grades).toEqual([7]);
+    expect(allSubtopics.find(skill=>skill.id==='perfect-squares')?.grades).toEqual([7]);
+    expect(allSubtopics.find(skill=>skill.id==='square-roots')?.grades).toEqual([7,8]);
+    expect(allSubtopics.some(skill=>skill.id==='cube-roots')).toBe(false);
+  });
+});
 describe('Grade 2 generator families',()=>{
   it('validates 1,000 place-value questions against the values shown',()=>{
     for(let seed=0;seed<1000;seed++){
@@ -57,6 +102,7 @@ describe('Grade 2 generator families',()=>{
       if(subtopic==='bar-graphs'){
         expect(question.visual?.type).toBe('bar-graph');
         const graph=question.visual!;
+        if(graph.type!=='bar-graph')continue;
         expect(graph.bars).toHaveLength(3);
         expect(new Set(graph.bars.map(bar=>bar.value)).size).toBe(3);
         expect(graph.bars.every(bar=>bar.value>=2&&bar.value<=12)).toBe(true);
@@ -93,10 +139,10 @@ describe('Grade 2 generator families',()=>{
   });
 });
 describe('curriculum coverage and traceability',()=>{
-  it('classifies every visible skill and excludes missing generators from Base practice',()=>{
+  it('classifies every visible skill and excludes missing generators from reviewed practice',()=>{
     expect(PRACTICE_SKILL_METADATA.size).toBe(allSubtopics.length);
     expect(availableSubtopics.length).toBeGreaterThan(0);
-    expect(availableSubtopics.every(skill=>skill.coverage!=='missing'&&skill.grades.some(grade=>grade<=5))).toBe(true);
+    expect(availableSubtopics.every(skill=>skill.coverage!=='missing'&&skill.grades.some(grade=>grade<=8))).toBe(true);
     expect(allSubtopics.some(skill=>skill.coverage==='missing')).toBe(true);
   });
   it('audits every Grade 1–5 Ontario strand',()=>{
@@ -114,7 +160,7 @@ describe('curriculum coverage and traceability',()=>{
       expect(again.generator.fingerprint).toBe(first.generator.fingerprint);
       expect(first.generator.seed).toBe(12345);
       expect(first.curriculum.jurisdiction).toBe('Ontario');
-      expect(first.curriculum.grade).toBeLessThanOrEqual(5);
+      expect(first.curriculum.grade).toBeLessThanOrEqual(8);
       expect(first.curriculum.objective.length).toBeGreaterThan(20);
     }
   });
@@ -174,6 +220,10 @@ describe('curated printable sessions',()=>{
     const config:SessionConfig={count:5,style:'standard',mix:'balanced',topicIds:['decimals'],subtopicIds:['addition'],path:'base'};
     expect(availableSessionGrades(config)).toEqual([4,5]);
   });
+  it('offers advanced grades for advanced skill selections',()=>{
+    expect(availableSessionGrades({count:5,style:'standard',mix:'balanced',topicIds:['geometry'],subtopicIds:['circle-area'],path:'advanced'})).toEqual([7]);
+    expect(availableSessionGrades({count:5,style:'standard',mix:'balanced',topicIds:['number'],subtopicIds:['square-roots'],path:'advanced'})).toEqual([7,8]);
+  });
   it('builds the requested number of questions from only the chosen grade and skill',()=>{
     const config:SessionConfig={count:5,style:'standard',mix:'balanced',topicIds:['data'],subtopicIds:['bar-graphs'],path:'base',grade:2};
     const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
@@ -201,6 +251,15 @@ describe('curated printable sessions',()=>{
     const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
     expect(questions).toHaveLength(10);
     expect(questions.every(question=>question.curriculum.grade===2)).toBe(true);
+    expect(questions.every(question=>question.choices?.length===4)).toBe(true);
+  });
+  it('builds four-choice Advanced tutor questions for Grades 6–8',()=>{
+    for(const grade of [6,7,8] as const){
+      const config:SessionConfig={count:10,style:'challenge',mix:'tutor',topicIds:[],subtopicIds:[],path:'advanced',grade};
+      const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
+      expect(questions).toHaveLength(10);
+      expect(questions.every(question=>question.curriculum.grade===grade&&question.choices?.length===4)).toBe(true);
+    }
   });
 });
 describe('mastery and adaptation',()=>{

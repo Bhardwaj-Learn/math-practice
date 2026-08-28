@@ -3,7 +3,7 @@ import type { CoverageStatus, Grade, OntarioStrandCode, PracticeSkillMetadata, T
 export const ONTARIO_CURRICULUM = {
   jurisdiction: 'Ontario',
   version: '2020',
-  grades: [1, 2, 3, 4, 5] as Grade[],
+  grades: [1, 2, 3, 4, 5, 6, 7, 8] as Grade[],
   sourceUrl: 'https://www.ontario.ca/page/math-curriculum-grades-1-8'
 } as const;
 
@@ -76,7 +76,7 @@ export const BASE_CURRICULUM: CurriculumCluster[] = [
   cluster(5,'B','Large numbers, fractions, decimals, and operations','Work with whole numbers, equivalent fractions, decimal hundredths, and multi-step operations.','partial',['number:rounding','number:estimation','fractions:equivalent-fractions','fractions:adding-fractions','fractions:subtracting-fractions','fractions:mixed-numbers','decimals:place-value','decimals:rounding','decimals:addition','decimals:subtraction'],'Strong procedural start; representations, estimation, and grade-specific validation remain incomplete.'),
   cluster(5,'C','Patterns, equations, coding, and modelling','Use pattern rules and variables, solve equations, write conditional code, and model practical situations.','partial',['algebra:rules-for-patterns','algebra:variables','algebra:one-step-equations','algebra:order-of-operations'],'Conditional coding and explicit modelling are missing.'),
   cluster(5,'D','Complex displays, mean, and probability','Analyze data displays, calculate mean, compare distributions, and determine probabilities.','partial',['data:line-graphs','data:mean-average','data:simple-probability'],'Mean and simple probability exist; graph and distribution tasks are missing.'),
-  cluster(5,'E','Coordinate grids, transformations, area, and volume','Plot locations, describe transformations, and solve perimeter, area, and volume problems.','partial',['geometry:coordinate-grids','geometry:symmetry','geometry:perimeter','geometry:area','geometry:triangle-area','geometry:volume'],'Calculation templates exist; coordinate and transformation generators are missing.'),
+  cluster(5,'E','Coordinate grids, transformations, and area','Plot locations, describe transformations, and solve perimeter and area problems involving rectangles, parallelograms, and triangles.','partial',['geometry:coordinate-grids','geometry:symmetry','geometry:perimeter','geometry:area','geometry:triangle-area'],'Area calculation templates exist; coordinate and transformation generators are missing.'),
   cluster(5,'F','Budgets and financial decisions','Estimate costs, calculate totals and change, and make reasoned spending and saving decisions.','partial',['measurement:money','word:money'],'Budgets, saving, tax, and decision comparison are missing.')
 ];
 
@@ -93,7 +93,9 @@ const PRACTICE_GROUPS: PracticeGroup[] = [
   group('geometry','E',[1,2,3,4,5],'partial','Classify shapes using defining properties.',['squares-and-rectangles','quadrilaterals','properties-of-shapes']),
   group('geometry','E',[3,4,5],'dedicated','Determine perimeter and area using appropriate units and formulas.',['perimeter','area']),
   group('geometry','E',[5],'dedicated','Determine the area of a triangle from its base and height.',['triangle-area']),
-  group('geometry','E',[5],'dedicated','Determine the volume of a rectangular prism.',['volume']),
+  group('geometry','E',[7],'dedicated','Determine the volume of a prism by multiplying the area of its base by its height.',['volume']),
+  group('geometry','E',[7],'dedicated','Use radius, diameter, and pi to determine the circumference of a circle.',['circle-circumference']),
+  group('geometry','E',[7],'dedicated','Use the relationship between radius and area to solve problems involving circles.',['circle-area']),
   group('geometry','E',[2,3,4,5],'missing','Identify symmetry and describe transformations.',['symmetry']),
   group('geometry','E',[2,3,4,5],'missing','Locate and describe positions and movement on coordinate grids.',['coordinate-grids']),
   group('algebra','C',[1,2,3,4,5],'dedicated','Use equality and inverse operations to determine unknown values.',['missing-numbers','variables','one-step-equations']),
@@ -115,6 +117,9 @@ const PRACTICE_GROUPS: PracticeGroup[] = [
   group('number','B',[3,4,5],'dedicated','Solve whole-number multiplication and division problems.',['multiplication','division']),
   group('number','B',[3,4,5],'missing','Round whole numbers using place-value reasoning.',['rounding']),
   group('number','B',[2,3,4,5],'partial','Estimate whole-number sums by rounding to useful benchmarks.',['estimation']),
+  group('number','B',[7,8],'dedicated','Evaluate numerical expressions containing whole-number exponents.',['exponents']),
+  group('number','B',[7],'dedicated','Identify and represent perfect squares in mathematical contexts.',['perfect-squares']),
+  group('number','B',[7,8],'dedicated','Determine square roots, including estimates for non-perfect squares in Grade 8.',['square-roots']),
   group('word','A',[1,2,3,4,5],'missing','Apply fraction concepts in contextual problems.',['fractions']),
   group('word','A',[4,5],'missing','Apply decimal concepts in contextual problems.',['decimals']),
   group('word','F',[3,4,5],'missing','Apply financial literacy in contextual problems.',['money']),
