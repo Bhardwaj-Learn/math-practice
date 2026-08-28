@@ -183,6 +183,19 @@ describe('curated printable sessions',()=>{
     expect(questions.every(question=>question.visual?.type==='bar-graph')).toBe(true);
     expect(new Set(questions.map(question=>question.generator.fingerprint)).size).toBe(5);
   });
+  it('keeps paired topic and skill selections exact',()=>{
+    const config:SessionConfig={count:20,style:'standard',mix:'balanced',topicIds:['number','decimals'],subtopicIds:['addition','subtraction'],path:'base',grade:4};
+    const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});
+    const allowed=new Set(['number:addition','decimals:subtraction']);
+    expect(questions).toHaveLength(20);
+    expect(questions.every(question=>allowed.has(`${question.topicId}:${question.subtopicId}`))).toBe(true);
+  });
+  it('keeps baseline questions inside the selected grade',()=>{
+    const config:SessionConfig={count:35,style:'standard',mix:'balanced',topicIds:[],subtopicIds:[],path:'base',grade:2};
+    const questions=buildSessionQuestions({config,mastery:[],profileId:'learner',baseline:true});
+    expect(questions).toHaveLength(35);
+    expect(questions.every(question=>question.curriculum.grade===2)).toBe(true);
+  });
   it('keeps tutor sessions at the selected question count',()=>{
     const config:SessionConfig={count:10,style:'challenge',mix:'tutor',topicIds:[],subtopicIds:[],path:'base',grade:2};
     const questions=buildSessionQuestions({config,mastery:[],profileId:'learner'});

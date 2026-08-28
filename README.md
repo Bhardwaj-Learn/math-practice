@@ -6,7 +6,7 @@ The Lessons section now includes complete first-pass **Grade 1 and Grade 2 study
 
 ## Printable worksheets
 
-Choose topics or individual skills, open **Set up session**, select the grade, question count, and practice style, then choose **Create printable worksheet**. The preview supports a custom title, an optional answer key, visual questions such as bar graphs, and the browser's **Print / Save PDF** command. The answer key starts on a separate printed page.
+Choose the grade first, select from the reviewed skills shown for that grade, then open **Set up session** to choose the question count and practice style. Select **Create printable worksheet** to open a preview with a custom title, optional answer key, visual questions such as bar graphs, and the browser's **Print / Save PDF** command. The answer key starts on a separate printed page.
 
 ## Run locally
 

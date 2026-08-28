@@ -10,7 +10,10 @@ interface BuildSessionOptions {
   baseline?:boolean;
 }
 
-const matchesSelection=(config:SessionConfig,topicId:TopicId,subtopicId:string)=>(!config.topicIds.length||config.topicIds.includes(topicId))&&(!config.subtopicIds.length||config.subtopicIds.includes(subtopicId));
+const matchesSelection=(config:SessionConfig,topicId:TopicId,subtopicId:string)=>{
+  if(config.topicIds.length&&config.topicIds.length===config.subtopicIds.length)return config.topicIds.some((selectedTopic,index)=>selectedTopic===topicId&&config.subtopicIds[index]===subtopicId);
+  return(!config.topicIds.length||config.topicIds.includes(topicId))&&(!config.subtopicIds.length||config.subtopicIds.includes(subtopicId));
+};
 
 export function availableSessionGrades(config:SessionConfig):Grade[]{
   const grades=availableSubtopics
@@ -32,7 +35,8 @@ export function buildSessionQuestions({config,mastery,profileId,baseline=false}:
   };
 
   if(baseline){
-    const pool=[...availableSubtopics.filter(skill=>skill.topicId!=='word')].sort(()=>Math.random()-.5);
+    const pool=[...availableSubtopics.filter(skill=>skill.topicId!=='word'&&(!config.grade||skill.grades.includes(config.grade)))].sort(()=>Math.random()-.5);
+    if(!pool.length)return questions;
     for(let index=0;index<35;index++){
       const item=pool[index%pool.length];
       questions.push(make(item.topicId,item.id,(index<10?1:index<27?2:3) as Difficulty));
